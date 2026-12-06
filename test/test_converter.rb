@@ -19,14 +19,14 @@ class ConverterTest < Minitest::Test
     end
 
     def mark(path, bits)
-      @originals[File.lstat(path).ino] = bits
+      @originals[[path, File.lstat(path).ino]] = bits
     end
 
     def read(path, name)
       raise Errno::EACCES, path if path == denied
 
       stat = File.lstat(path)
-      bits = stat.directory? ? 0x10 : @originals.fetch(stat.ino, 0x420)
+      bits = stat.directory? ? 0x10 : @originals.fetch([path, stat.ino], 0x420)
       return [bits].pack('N') if name == Tool::ATTRIB
 
       target = File.readlink(path)
@@ -87,7 +87,7 @@ class ConverterTest < Minitest::Test
     native = make_link('native', '/native', 0x424)
     native_inode = File.lstat(native).ino
     code, events = run_converter(apply: true)
-    assert_equal 0, code
+    assert_equal 0, code, events.inspect
     assert_equal targets.length, events.count { |e| e['status'] == 'intent' }
     assert_equal targets.length, events.last['converted']
     targets.each { |name, target| assert_equal target, File.readlink(File.join(@root, name)) }
