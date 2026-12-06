@@ -1,0 +1,20 @@
+name: CI
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install test dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ruby ruby-minitest ntfs-3g attr
+      - name: Run unit tests
+        run: ruby -Ilib test/test_converter.rb
+      - name: Run NTFS-3G integration test
+        run: |
+          if [ ! -c /dev/fuse ]; then sudo modprobe fuse; fi
+          ./test/integration-ntfs3g.sh

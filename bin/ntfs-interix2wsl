@@ -1,0 +1,6 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+require_relative '../lib/ntfs_interix2wsl'
+
+exit NtfsInterix2Wsl.run(ARGV)
