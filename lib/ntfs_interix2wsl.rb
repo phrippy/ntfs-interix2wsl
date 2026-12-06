@@ -41,7 +41,7 @@ module NtfsInterix2Wsl
   end
 
   class Mounts
-    SUPPORTED = %w[fuseblk fuse.ntfs-3g fuse.lowntfs-3g].freeze
+    SUPPORTED = %w[fuse fuseblk fuse.ntfs-3g fuse.lowntfs-3g].freeze
 
     def initialize(mountinfo)
       @mounts = mountinfo.lines.map do |line|
@@ -107,8 +107,11 @@ module NtfsInterix2Wsl
 
     def run
       fs, flags = @mounts.containing(@root)
-      unless Mounts::SUPPORTED.include?(fs) && attributes(@root)
-        raise Unsafe, 'Expected an NTFS-3G mount exposing NTFS attributes'
+      unless Mounts::SUPPORTED.include?(fs)
+        raise Unsafe, "Expected an NTFS-3G mount exposing NTFS attributes; got #{fs.inspect}"
+      end
+      unless attributes(@root)
+        raise Unsafe, "Expected an NTFS-3G mount exposing NTFS attributes; #{ATTRIB} is missing"
       end
       raise Unsafe, 'The NTFS-3G mount is read-only' if @apply && flags.include?('ro')
 

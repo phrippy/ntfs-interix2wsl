@@ -133,6 +133,11 @@ class ConverterTest < Minitest::Test
     assert_equal %w[start skipped_mount skipped_non_interix summary], events.map { |e| e['status'] }
   end
 
+  def test_allows_generic_fuse_if_ntfs_attributes_are_present
+    make_link('old', 'missing')
+    assert_equal 1, run_converter(fs: 'fuse').last.last.fetch('would_convert')
+  end
+
   def test_rejects_kernel_ntfs_and_read_only_apply
     assert_raises(Tool::Unsafe) { run_converter(fs: 'ntfs3') }
     assert_raises(Tool::Unsafe) { run_converter(apply: true, flags: 'ro') }
